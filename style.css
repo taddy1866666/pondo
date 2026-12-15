@@ -210,3 +210,8 @@ h2{font-size:21px;letter-spacing:-.5px;margin:30px 2px 14px}
 .grid>*{min-width:0}
 .lav .big{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
+
+.gh{display:flex;align-items:flex-start;gap:12px}
+.gl{display:flex;justify-content:space-between;align-items:baseline}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:0;font:inherit;font-weight:700;font-size:14px;background:#fff;color:var(--blue);padding:9px 15px;border-radius:99px;cursor:pointer;transition:transform .15s}.chip:active{transform:scale(.94)}
