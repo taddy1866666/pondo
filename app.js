@@ -8,12 +8,13 @@ const GC={needs:'#5cc9a7',wants:'#f5b061',savings:'#9b8cf0'};
 const BG={Food:'#e0f8f0',Transport:'#e0f0ff',Bills:'#fff1cf',Shopping:'#ffe3e1',Fun:'#ece6ff',Savings:'#e8e6ff'};
 const DAY=864e5,now=Date.now();
 let S={tx:[],
-b:{Food:4000,Transport:1500,Bills:3000,Shopping:2000,Fun:1000,Savings:2000},
+b:{Food:0,Transport:0,Bills:0,Shopping:0,Fun:0,Savings:0},
 g:[]};
 try{const r=localStorage.getItem('pondo');if(r)S=JSON.parse(r)}catch(e){}
 S.tx.forEach((x,i)=>{x.id=x.id||'t'+i});
 if(!S.w){S.w=[{id:'gcash',n:'GCash',k:'e',s:0},{id:'maya',n:'Maya',k:'e',s:0},{id:'mari',n:'MariBank',k:'b',s:0},{id:'cash',n:'Cash',k:'c',s:0}];S.tx.forEach(x=>x.w=x.w||'gcash')}
 if(!S.p)S.p={name:'',pic:''};
+if(JSON.stringify(S.b)==='{"Food":4000,"Transport":1500,"Bills":3000,"Shopping":2000,"Fun":1000,"Savings":2000}')Object.keys(S.b).forEach(k=>S.b[k]=0);
 const save=()=>{try{localStorage.setItem('pondo',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const peso=n=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -48,8 +49,8 @@ function home(){
 function budgets(){
   const tot=Object.values(S.b).reduce((s,v)=>s+v,0),sp=Object.keys(S.b).reduce((s,c)=>s+spentCat(c),0);
   return `<h1>Budgets</h1><div class="lbl" style="margin:4px 0 16px">This month · tap a card to change its limit</div>
-  <div class="card cream" style="margin-bottom:14px"><div class="lbl">LEFT TO SPEND</div><div class="big" data-n="${tot-sp}">${peso(tot-sp)}</div><div class="prog"><i style="width:${Math.min(100,sp/tot*100)}%;background:var(--orange)"></i></div><div class="lbl">${peso(sp)} of ${peso(tot)}</div></div>
-  <div class="grid">${Object.keys(S.b).map(c=>{const s=spentCat(c),l=S.b[c],p=Math.min(100,s/l*100),col=GC[CATS[c].g];return `<div class="cat" data-c="${c}" style="background:${BG[c]};color:#14173d"><div class="ic" style="background:#fffc;color:${IC[c]};margin-bottom:10px">${ic(CATS[c].e)}</div><b style="font-size:18px">${c}</b><div class="prog" style="background:#fff8"><i style="width:${p}%;background:${s>l?'var(--red)':col}"></i></div><small style="font-weight:700">${peso(s).replace('.00','')} / ${peso(l).replace('.00','')}</small></div>`}).join('')}</div>`;
+  ${tot?`<div class="card cream" style="margin-bottom:14px"><div class="lbl">LEFT TO SPEND</div><div class="big" data-n="${tot-sp}">${peso(tot-sp)}</div><div class="prog"><i style="width:${Math.min(100,sp/tot*100)}%;background:var(--orange)"></i></div><div class="lbl">${peso(sp)} of ${peso(tot)}</div></div>`:`<div class="card cream" style="margin-bottom:14px"><div class="lbl">NO BUDGET YET</div><div class="big" style="font-size:28px">Set your budget</div><div class="lbl" style="font-weight:500;letter-spacing:0">Tap a category below and set its monthly limit.</div></div>`}
+  <div class="grid">${Object.keys(S.b).map(c=>{const s=spentCat(c),l=S.b[c],p=(l?Math.min(100,s/l*100):0),col=GC[CATS[c].g];return `<div class="cat" data-c="${c}" style="background:${BG[c]};color:#14173d"><div class="ic" style="background:#fffc;color:${IC[c]};margin-bottom:10px">${ic(CATS[c].e)}</div><b style="font-size:18px">${c}</b><div class="prog" style="background:#fff8"><i style="width:${p}%;background:${s>l?'var(--red)':col}"></i></div><small style="font-weight:700">${peso(s).replace('.00','')} / ${l?peso(l).replace('.00',''):'set limit'}</small></div>`}).join('')}</div>`;
 }
 function goals(){
   const tot=S.g.reduce((s,x)=>s+x.s,0),M=[1000,2500,5000,10000];
@@ -89,7 +90,7 @@ function render(){
   $('#fab').style.display=k==='me'?'none':'grid';
   document.querySelectorAll('.bar').forEach(b=>b.onclick=()=>{vib();const was=b.classList.contains('sel');document.querySelectorAll('.bar').forEach(x=>x.classList.remove('sel'));const r=$('#rd'),c=WK[b.dataset.i];if(was){r.textContent='Daily average '+peso(WK.reduce((s,x)=>s+x.tot,0)/7);return}b.classList.add('sel');r.textContent=c.d.toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})+' · '+peso(c.tot)});
   document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{const x=S.tx.find(t=>t.id===e.dataset.id);if(!x)return;sheet(x.n||x.c,[{type:'info',h:`<div class="lbl">${x.t==='in'?'INCOME':'EXPENSE'}</div><div class="big ${x.t==='in'?'pos':'neg'}" style="font-size:34px">${peso(x.a)}</div><div class="k"><span>Category</span><span>${x.c}</span></div><div class="k"><span>Date</span><span>${new Date(x.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`}],()=>{S.tx=S.tx.filter(t=>t!==x)},'Delete')});
-  document.querySelectorAll('[data-c]').forEach(e=>{const c=e.dataset.c;e.onclick=()=>{const s=spentCat(c),l=S.b[c],bad=l-s<0,ls=S.tx.filter(x=>x.c===c&&x.t==='ex').sort((a,b)=>b.ts-a.ts).slice(0,3);sheet(c,[{type:'info',h:`<div class="lbl">${bad?'OVER BUDGET':'LEFT THIS MONTH'}</div><div class="big" style="font-size:34px;color:${bad?'var(--red)':'var(--ink)'}">${peso(Math.abs(l-s))}</div><div class="prog"><i style="width:${Math.min(100,s/l*100)}%;background:${bad?'var(--red)':GC[CATS[c].g]}"></i></div><div class="lbl">${peso(s)} spent of ${peso(l)}</div>${ls.map(x=>`<div class="k"><span>${x.n||c}</span><span>${peso(x.a)}</span></div>`).join('')}`},{id:'v',l:'Monthly limit (₱)',type:'number',val:l}],f=>{S.b[c]=+f.v||0})}});
+  document.querySelectorAll('[data-c]').forEach(e=>{const c=e.dataset.c;e.onclick=()=>{const s=spentCat(c),l=S.b[c],bad=l>0&&l-s<0,ls=S.tx.filter(x=>x.c===c&&x.t==='ex').sort((a,b)=>b.ts-a.ts).slice(0,3);sheet(c,[{type:'info',h:`<div class="lbl">${!l?'SPENT THIS MONTH':bad?'OVER BUDGET':'LEFT THIS MONTH'}</div><div class="big" style="font-size:34px;color:${bad?'var(--red)':'var(--ink)'}">${peso(l?Math.abs(l-s):s)}</div><div class="prog"><i style="width:${(l?Math.min(100,s/l*100):0)}%;background:${bad?'var(--red)':GC[CATS[c].g]}"></i></div><div class="lbl">${peso(s)} spent of ${peso(l)}</div>${ls.map(x=>`<div class="k"><span>${x.n||c}</span><span>${peso(x.a)}</span></div>`).join('')}`},{id:'v',l:'Monthly limit (₱)',type:'number',val:l}],f=>{S.b[c]=+f.v||0})}});
   document.querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>{const g=S.g[e.dataset.add];sheet('Add to '+g.n,[{id:'v',l:'Amount (₱)',type:'number'}],f=>{g.s+=+f.v||0})});
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{window.rng=+b.dataset.r;render()});
   document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{const w=S.w.find(x=>x.id===e.dataset.w);sheet(w.n,[{type:'info',h:`<div class="lbl">CURRENT BALANCE</div><div class="big" style="font-size:34px">${peso(wb(w))}</div>`},{id:'v',l:'Set current balance (₱)',type:'number',val:wb(w)}],f=>{if(f.v!=='')w.s+=(+f.v)-wb(w)})});
