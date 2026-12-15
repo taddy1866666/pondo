@@ -206,3 +206,7 @@ h2{font-size:21px;letter-spacing:-.5px;margin:30px 2px 14px}
 .prof{min-height:0;cursor:pointer;transition:transform .2s}.prof:active{transform:scale(.98)}
 .prof .profile{margin-top:34px}
 .pname{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.15;word-break:break-word}
+
+.grid>*{min-width:0}
+.lav .big{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
